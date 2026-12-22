@@ -268,6 +268,12 @@
         return result;
     }
 
+    function formatPlu(rawPlu) {
+        const cleaned = (rawPlu || '').trim();
+        if (!cleaned || /^0+$/.test(cleaned)) return '';
+        return cleaned.padStart(3, '0');
+    }
+
     function parseCSV(text) {
         const lines = text.split(/\r?\n/);
         if (!lines.length || !lines[0].trim()) return [];
@@ -302,7 +308,7 @@
                 name: name || '—',
                 category,
                 code: code || '0',
-                plu: plu ? plu.padStart(3, '0') : '000',
+                plu: formatPlu(plu),
                 size,
                 brand,
                 isSubstituted
@@ -328,6 +334,7 @@
             card.setAttribute('data-cat', product.category);
 
             const codeClass = product.isSubstituted ? 'product-code sub' : 'product-code';
+            const pluHtml = product.plu ? `<span>${product.plu}</span>` : '';
 
             card.innerHTML = `
                 <div class="card-top">
@@ -337,7 +344,7 @@
                 <div class="product-name">${product.name}</div>
                 <div class="card-bottom">
                     <span class="${codeClass}">${product.code}</span>
-                    <span>${product.plu}</span>
+                    ${pluHtml}
                 </div>
             `;
             listContainer.appendChild(card);
