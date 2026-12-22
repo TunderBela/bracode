@@ -1,48 +1,101 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hu">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lidl Product Finder</title>
     <style>
+        :root {
+            --cat-all: #ffffff;
+            --cat-amb: #ffd84d;
+            --cat-fru: #ff7a1a;
+            --cat-veg: #b4f06b;
+            --cat-chi: #5ce1e6;
+            --cat-fro: #eceef0;
+            --cat-nof: #d8b4f8;
+            --cat-bul: #ff4d4d;
+        }
         * {
             box-sizing: border-box;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         }
         body {
-            background-color: #f3f4f6;
+            background-color: #ffffff;
+            color: #111827;
             margin: 0;
-            padding: 10px;
+            padding: 14px 12px 32px;
         }
         .container {
-            max-width: 500px;
+            max-width: 480px;
             margin: 0 auto;
         }
         .header-sticky {
             position: sticky;
             top: 0;
-            background-color: #f3f4f6;
+            background-color: #ffffff;
             padding-bottom: 10px;
             z-index: 100;
         }
-        
-        /* ÚJ: Relatív konténer a keresősávnak és az X gombnak */
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px 12px;
+            justify-items: center;
+            margin-bottom: 14px;
+        }
+        .cat-btn {
+            width: 78px;
+            height: 68px;
+            border-radius: 20px;
+            border: 2px solid #111827;
+            font-size: 20px;
+            font-weight: 500;
+            letter-spacing: 0.4px;
+            color: #111827;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.08s ease, box-shadow 0.12s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .cat-btn[data-cat="all"] { background-color: var(--cat-all); }
+        .cat-btn[data-cat="amb"] { background-color: var(--cat-amb); }
+        .cat-btn[data-cat="fru"] { background-color: var(--cat-fru); }
+        .cat-btn[data-cat="veg"] { background-color: var(--cat-veg); }
+        .cat-btn[data-cat="chi"] { background-color: var(--cat-chi); }
+        .cat-btn[data-cat="fro"] { background-color: var(--cat-fro); }
+        .cat-btn[data-cat="nof"] { background-color: var(--cat-nof); }
+        .cat-btn[data-cat="bul"] { background-color: var(--cat-bul); }
+
+        .cat-btn.active {
+            box-shadow: 0 0 0 3px #111827;
+            transform: translateY(-1px);
+            font-weight: 800;
+        }
+        .cat-btn:active {
+            transform: scale(0.96);
+        }
+
         .search-wrapper {
             position: relative;
             width: 100%;
-            margin-bottom: 10px;
         }
         .search-box {
             width: 100%;
-            padding: 15px;
-            padding-right: 45px; /* ÚJ: Helyet hagyunk a jobb oldalon az X gombnak */
-            font-size: 18px;
-            border: 2px solid #0050aa;
-            border-radius: 8px;
+            height: 58px;
+            padding: 0 46px 0 20px;
+            font-size: 20px;
+            color: #111827;
+            background-color: #ffffff;
+            border: 2px solid #111827;
+            border-radius: 26px;
             outline: none;
         }
-        
-        /* ÚJ: A beviteli mezőbe simuló törlés (X) gomb stílusa */
+        .search-box::placeholder {
+            color: #9ca3af;
+            letter-spacing: 1px;
+        }
         .clear-btn {
             position: absolute;
             right: 14px;
@@ -50,130 +103,87 @@
             transform: translateY(-50%);
             background: none;
             border: none;
-            font-size: 20px;
-            font-weight: bold;
-            color: #9ca3af;
+            font-size: 24px;
+            line-height: 1;
+            color: #6b7280;
             cursor: pointer;
-            display: none; /* Alapértelmezetten rejtve van, amíg üres a mező */
-            padding: 5px;
-            user-select: none;
-            -webkit-tap-highlight-color: transparent;
-        }
-        .clear-btn:active {
-            color: #4b5563;
+            display: none;
+            padding: 4px 8px;
         }
 
-        .filter-buttons {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 6px;
-            padding-bottom: 5px;
+        .list-frame {
+            border: 2px solid #111827;
+            padding: 12px;
+            background-color: #ffffff;
+            margin-top: 4px;
         }
-        .btn {
-            width: 100%;
-            padding: 10px 4px;
-            font-size: 13px;
-            font-weight: bold;
-            border: none;
-            border-radius: 6px;
-            background-color: #e5e7eb;
-            color: #374151;
-            cursor: pointer;
-            text-align: center;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-        .btn.active {
-            background-color: #f11111;
-            color: white;
-        }
-        .product-list {
+        #productList {
             display: flex;
             flex-direction: column;
-            gap: 8px;
-            margin-top: 5px;
+            gap: 12px;
         }
         .product-card {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background-color: white;
-            padding: 15px;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-        }
-        .product-info {
+            border-radius: 18px;
+            padding: 12px 16px;
+            color: #111827;
             display: flex;
             flex-direction: column;
             gap: 4px;
-            flex: 1;
-            padding-right: 10px;
+            background-color: #f3f4f6;
         }
-        .product-category {
-            font-size: 10px;
-            color: #6b7280;
-            text-transform: uppercase;
-            font-weight: bold;
-            letter-spacing: 0.5px;
+        .product-card[data-cat="amb"] { background-color: var(--cat-amb); }
+        .product-card[data-cat="fru"] { background-color: var(--cat-fru); }
+        .product-card[data-cat="veg"] { background-color: var(--cat-veg); }
+        .product-card[data-cat="chi"] { background-color: var(--cat-chi); }
+        .product-card[data-cat="fro"] { background-color: var(--cat-fro); }
+        .product-card[data-cat="nof"] { background-color: var(--cat-nof); }
+        .product-card[data-cat="bul"] { background-color: var(--cat-bul); }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 10px;
+            font-size: 16px;
+            font-weight: 500;
+        }
+        .card-brand {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .card-size {
+            flex-shrink: 0;
+            text-align: right;
         }
         .product-name {
-            font-size: 19px;
-            font-weight: 700;
-            color: #1f2937;
-            line-height: 1.2;
+            font-size: 28px;
+            font-weight: 800;
+            line-height: 1.12;
+            margin: 2px 0;
+            word-break: break-word;
         }
-        .product-plu {
-            font-size: 14px;
-            font-weight: 700;
-            color: #4b5563;
-            background-color: #e5e7eb;
-            padding: 3px 8px;
-            border-radius: 4px;
-            width: fit-content;
+        .card-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 19px;
+            font-weight: 500;
             margin-top: 2px;
         }
-        .product-code-container {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            background-color: #eff6ff;
-            border: 1px solid #bfdbfe;
-            padding: 10px 14px;
-            border-radius: 8px;
-            min-width: 100px;
-            text-align: center;
-        }
-        .code-label {
-            font-size: 10px;
-            color: #0050aa;
+        .product-code.sub {
+            background-color: #dc2626;
+            color: #ffffff;
             font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 2px;
+            padding: 2px 10px;
+            border-radius: 8px;
+            line-height: 1.15;
         }
-        .product-code {
-            font-size: 28px;
-            font-weight: 900;
-            color: #0050aa;
-            letter-spacing: 0.5px;
-            line-height: 1;
-        }
-        .product-code-container.substituted {
-            background-color: #fef2f2;
-            border: 1px solid #fca5a5;
-        }
-        .product-code-container.substituted .code-label {
-            color: #dc2626;
-        }
-        .product-code-container.substituted .product-code {
-            color: #dc2626;
-        }
+
         .status-bar {
             text-align: center;
             font-size: 11px;
-            color: #9ca3af;
+            color: #6b7280;
             margin-top: 10px;
         }
     </style>
@@ -182,64 +192,121 @@
 
 <div class="container">
     <div class="header-sticky">
-        <div class="search-wrapper">
-            <input type="text" id="searchInput" class="search-box" placeholder="Search product, code or PLU..." autocomplete="off">
-            <button id="clearBtn" class="clear-btn" onclick="clearSearch()">×</button>
+        <div class="filter-grid">
+            <button class="cat-btn active" data-cat="all" onclick="filterCategory('all', this)">ALL</button>
+            <button class="cat-btn" data-cat="amb" onclick="filterCategory('amb', this)">AMB</button>
+            <button class="cat-btn" data-cat="fru" onclick="filterCategory('fru', this)">FRU</button>
+            <button class="cat-btn" data-cat="veg" onclick="filterCategory('veg', this)">VEG</button>
+            <button class="cat-btn" data-cat="chi" onclick="filterCategory('chi', this)">CHI</button>
+            <button class="cat-btn" data-cat="fro" onclick="filterCategory('fro', this)">FRO</button>
+            <button class="cat-btn" data-cat="nof" onclick="filterCategory('nof', this)">NOF</button>
+            <button class="cat-btn" data-cat="bul" onclick="filterCategory('bul', this)">BUL</button>
         </div>
-        
-        <div class="filter-buttons">
-            <button class="btn active" onclick="filterCategory('all', this)">All</button>
-            <button class="btn" onclick="filterCategory('fruit', this)">Fruit</button>
-            <button class="btn" onclick="filterCategory('veg', this)">Veg</button>
-            <button class="btn" onclick="filterCategory('cold', this)">Cold</button>
-            <button class="btn" onclick="filterCategory('non-food', this)">Non-food</button>
-            <button class="btn" onclick="filterCategory('ambient', this)">Ambient</button>
+
+        <div class="search-wrapper">
+            <input type="text" id="searchInput" class="search-box" placeholder="SEARCH" autocomplete="off">
+            <button id="clearBtn" class="clear-btn" onclick="clearSearch()">×</button>
         </div>
     </div>
 
-    <div id="productList" class="product-list"></div>
-    <div id="statusBar" class="status-bar">Loading data...</div>
+    <div class="list-frame">
+        <div id="productList"></div>
+    </div>
+    <div id="statusBar" class="status-bar">Adatok betöltése...</div>
 </div>
 
 <script>
     const CSV_URL = "https://docs.google.com/spreadsheets/d/1g6jG9dZTZFhDfw1doteI7hyj2sjFBLUf7do48qvXccE/export?format=csv";
-
-    const fallbackData = `You are offline,all,0,0`;
+    const fallbackData = `You are offline,all,0,0,,,,`;
 
     let products = [];
     let currentCategory = 'all';
 
+    function normalizeCategory(raw) {
+        const c = (raw || '').trim().toLowerCase();
+        const map = {
+            'amb': 'amb',
+            'ambient': 'amb',
+            'fru': 'fru',
+            'fruit': 'fru',
+            'veg': 'veg',
+            'chi': 'chi',
+            'cold': 'chi',
+            'fro': 'fro',
+            'frozen': 'fro',
+            'nof': 'nof',
+            'non-food': 'nof',
+            'nonfood': 'nof',
+            'bul': 'bul',
+            'bulk': 'bul'
+        };
+        return map[c] || c || 'all';
+    }
+
+    function splitCSVLine(line) {
+        const result = [];
+        let current = '';
+        let inQuotes = false;
+
+        for (let i = 0; i < line.length; i++) {
+            const ch = line[i];
+            if (ch === '"') {
+                if (inQuotes && line[i + 1] === '"') {
+                    current += '"';
+                    i++;
+                } else {
+                    inQuotes = !inQuotes;
+                }
+            } else if (ch === ',' && !inQuotes) {
+                result.push(current);
+                current = '';
+            } else {
+                current += ch;
+            }
+        }
+        result.push(current);
+        return result;
+    }
+
     function parseCSV(text) {
         const lines = text.split(/\r?\n/);
-        if (lines.length === 0 || !lines[0].trim()) return [];
-        
-        const startLine = lines[0].toLowerCase().includes('name') ? 1 : 0;
+        if (!lines.length || !lines[0].trim()) return [];
+
+        const firstCols = splitCSVLine(lines[0]).map(s => s.trim().toLowerCase());
+        const hasHeader = firstCols.includes('category') || firstCols.includes('plu') || firstCols.includes('brand');
+        const startLine = hasHeader ? 1 : 0;
         const parsed = [];
-        
+
         for (let i = startLine; i < lines.length; i++) {
             const currentLine = lines[i].trim();
             if (!currentLine) continue;
-            
-            const [name, category, code, plu] = currentLine.split(',');
-            if (name && category && code && plu) {
-                let cleanCode = code.trim();
-                let cleanPlu = plu.trim();
-                let isSubstituted = false;
 
-                if (cleanCode.includes('*') || cleanPlu.includes('*')) {
-                    isSubstituted = true;
-                    cleanCode = cleanCode.replace(/\*/g, '').trim();
-                    cleanPlu = cleanPlu.replace(/\*/g, '').trim();
-                }
+            const cols = splitCSVLine(currentLine);
+            const name = (cols[0] || '').trim();
+            const category = normalizeCategory(cols[1]);
+            let code = (cols[2] || '').trim();
+            let plu = (cols[3] || '').trim();
+            const size = (cols[6] || '').trim();
+            const brand = (cols[7] || '').trim();
 
-                parsed.push({
-                    name: name.trim(),
-                    category: category.trim().toLowerCase(),
-                    code: cleanCode,
-                    plu: cleanPlu.padStart(3, '0'),
-                    isSubstituted: isSubstituted
-                });
+            if (!name && !code && !plu) continue;
+
+            let isSubstituted = false;
+            if (code.includes('*') || plu.includes('*')) {
+                isSubstituted = true;
+                code = code.replace(/\*/g, '').trim();
+                plu = plu.replace(/\*/g, '').trim();
             }
+
+            parsed.push({
+                name: name || '—',
+                category,
+                code: code || '0',
+                plu: plu ? plu.padStart(3, '0') : '000',
+                size,
+                brand,
+                isSubstituted
+            });
         }
 
         parsed.sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
@@ -250,67 +317,63 @@
         const listContainer = document.getElementById('productList');
         listContainer.innerHTML = '';
 
-        if (filteredProducts.length === 0) {
-            listContainer.innerHTML = '<div style="text-align:center; padding:20px; color:#6b7280;">No products found.</div>';
+        if (!filteredProducts.length) {
+            listContainer.innerHTML = '<div style="text-align:center; padding:24px; color:#6b7280;">Nincs találat.</div>';
             return;
         }
 
         filteredProducts.forEach(product => {
             const card = document.createElement('div');
             card.className = 'product-card';
-            
-            const containerClass = product.isSubstituted ? 'product-code-container substituted' : 'product-code-container';
-            const labelText = product.isSubstituted ? 'SUB CODE' : 'CODE';
+            card.setAttribute('data-cat', product.category);
+
+            const codeClass = product.isSubstituted ? 'product-code sub' : 'product-code';
 
             card.innerHTML = `
-                <div class="product-info">
-                    <span class="product-category">${product.category}</span>
-                    <span class="product-name">${product.name}</span>
-                    <span class="product-plu">PLU: ${product.plu}</span>
+                <div class="card-top">
+                    <span class="card-brand">${product.brand}</span>
+                    <span class="card-size">${product.size}</span>
                 </div>
-                <div class="${containerClass}">
-                    <span class="code-label">${labelText}</span>
-                    <span class="product-code">${product.code}</span>
+                <div class="product-name">${product.name}</div>
+                <div class="card-bottom">
+                    <span class="${codeClass}">${product.code}</span>
+                    <span>${product.plu}</span>
                 </div>
             `;
             listContainer.appendChild(card);
         });
     }
 
-    // ÚJ: A keresési logika kiegészült az X gomb mutatási/elrejtési funkciójával
     function filterData() {
         const input = document.getElementById('searchInput');
         const clearBtn = document.getElementById('clearBtn');
-        const query = input.value.toLowerCase();
-        
-        // Ha van beírt szöveg, megjelenítjük az X gombot, különben elrejtjük
-        if (query.length > 0) {
-            clearBtn.style.display = 'block';
-        } else {
-            clearBtn.style.display = 'none';
-        }
+        const query = input.value.toLowerCase().trim();
+
+        clearBtn.style.display = query.length > 0 ? 'block' : 'none';
 
         const filtered = products.filter(product => {
-            const matchesSearch = product.name.toLowerCase().includes(query) || 
-                                  product.code.includes(query) || 
-                                  product.plu.includes(query);
-            const matchesCategory = (currentCategory === 'all' || product.category === currentCategory);
+            const matchesSearch =
+                product.name.toLowerCase().includes(query) ||
+                product.brand.toLowerCase().includes(query) ||
+                product.size.toLowerCase().includes(query) ||
+                product.code.toLowerCase().includes(query) ||
+                product.plu.toLowerCase().includes(query);
+            const matchesCategory = currentCategory === 'all' || product.category === currentCategory;
             return matchesSearch && matchesCategory;
         });
         displayProducts(filtered);
     }
 
-    // ÚJ: Ez a funkció fut le, ha a felhasználó rákattint az X gombra
     function clearSearch() {
         const input = document.getElementById('searchInput');
-        input.value = ''; // Szöveg kiürítése
-        filterData();     // Lista visszaállítása alaphelyzetbe és az X elrejtése
-        input.focus();    // Visszatesszük a kurzort a mezőbe, hogy azonnal lehessen gépelni az újat
+        input.value = '';
+        filterData();
+        input.focus();
     }
 
     function filterCategory(category, buttonElement) {
         currentCategory = category;
-        document.querySelectorAll('.btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.cat-btn').forEach(btn => btn.classList.remove('active'));
         buttonElement.classList.add('active');
         filterData();
     }
@@ -319,16 +382,16 @@
         const cachedData = localStorage.getItem('lidl_plu_cache');
         if (cachedData) {
             products = parseCSV(cachedData);
-            document.getElementById('statusBar').innerText = "Database loaded from cache.";
+            document.getElementById('statusBar').innerText = "Adatbázis betöltve a gyorsítótárból.";
         } else {
             products = parseCSV(fallbackData);
-            document.getElementById('statusBar').innerText = "Running on default data.";
+            document.getElementById('statusBar').innerText = "Alapértelmezett adatok használata.";
         }
-        displayProducts(products);
+        filterData();
 
         fetch(CSV_URL)
             .then(response => {
-                if (!response.ok) throw new Error('Network error');
+                if (!response.ok) throw new Error('Hálózati hiba');
                 return response.text();
             })
             .then(freshData => {
@@ -336,11 +399,11 @@
                     localStorage.setItem('lidl_plu_cache', freshData);
                     products = parseCSV(freshData);
                     filterData();
-                    document.getElementById('statusBar').innerText = "Database successfully synced with Sheets.";
+                    document.getElementById('statusBar').innerText = "Adatbázis szinkronizálva a Google Sheets-szel.";
                 }
             })
-            .catch(err => {
-                console.log("Device offline or Google Sheets unreachable. Using cached database.");
+            .catch(() => {
+                document.getElementById('statusBar').innerText = "Off-line mód (gyorsítótárazott adatok).";
             });
     }
 
