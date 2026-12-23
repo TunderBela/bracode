@@ -1,422 +1,409 @@
 <!DOCTYPE html>
-<html lang="hu">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lidl Product Finder</title>
-    <style>
-        :root {
-            --cat-all: #ffffff;
-            --cat-amb: #ffd84d;
-            --cat-fru: #ff7a1a;
-            --cat-veg: #b4f06b;
-            --cat-chi: #5ce1e6;
-            --cat-fro: #eceef0;
-            --cat-nof: #d8b4f8;
-            --cat-bul: #ff4d4d;
-        }
-        * {
-            box-sizing: border-box;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        }
-        body {
-            background-color: #ffffff;
-            color: #111827;
-            margin: 0;
-            padding: 14px 12px 32px;
-        }
-        .container {
-            max-width: 480px;
-            margin: 0 auto;
-        }
-        .header-sticky {
-            position: sticky;
-            top: 0;
-            background-color: #ffffff;
-            padding-bottom: 10px;
-            z-index: 100;
-        }
-        .filter-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 10px 12px;
-            justify-items: center;
-            margin-bottom: 14px;
-        }
-        .cat-btn {
-            width: 78px;
-            height: 68px;
-            border-radius: 20px;
-            border: 2px solid #111827;
-            font-size: 20px;
-            font-weight: 500;
-            letter-spacing: 0.4px;
-            color: #111827;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: transform 0.08s ease, box-shadow 0.12s ease;
-            -webkit-tap-highlight-color: transparent;
-        }
-        .cat-btn[data-cat="all"] { background-color: var(--cat-all); }
-        .cat-btn[data-cat="amb"] { background-color: var(--cat-amb); }
-        .cat-btn[data-cat="fru"] { background-color: var(--cat-fru); }
-        .cat-btn[data-cat="veg"] { background-color: var(--cat-veg); }
-        .cat-btn[data-cat="chi"] { background-color: var(--cat-chi); }
-        .cat-btn[data-cat="fro"] { background-color: var(--cat-fro); }
-        .cat-btn[data-cat="nof"] { background-color: var(--cat-nof); }
-        .cat-btn[data-cat="bul"] { background-color: var(--cat-bul); }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f5efe6">
+<title>Lidl Product Finder</title>
+<style>
+:root{--ink:#1f2937;--muted:#64748b;--bg:#f4f5f7;--accent:#2b6cb0;--yellow:#f6e58d;--red:#c53030;
+  --all:#fcfcfd;--amb:#f3dfb0;--fru:#f2c6a0;--veg:#cfe3b8;--chi:#bce0e3;--fro:#e2e6ec;--nof:#dcd0eb;--bul:#ebb6b6}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:520px;margin:0 auto;padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
 
-        .cat-btn.active {
-            box-shadow: 0 0 0 3px #111827;
-            transform: translateY(-1px);
-            font-weight: 800;
-        }
-        .cat-btn:active {
-            transform: scale(0.96);
-        }
+header{position:-webkit-sticky;position:sticky;top:0;z-index:10;background:#f5efe6;border-radius:0 0 24px 24px;padding-top:env(safe-area-inset-top);box-shadow:0 6px 18px rgba(31,41,55,.08)}
+header .wrap{padding-top:10px;padding-bottom:12px}
+.search-row{display:flex;align-items:center}
+.search{position:relative;flex:1;min-width:0}
+.search svg{position:absolute;left:16px;top:18px;pointer-events:none}
+#q{-webkit-appearance:none;appearance:none;width:100%;height:58px;padding:0 54px 0 48px;font-size:22px;font-weight:600;background:#fff;border:2.5px solid #d6cbb9;border-radius:29px;outline:0;transition:border-color .15s}
+#q:focus{border-color:var(--accent)}
+#q::-webkit-search-cancel-button,#q::-webkit-search-decoration{-webkit-appearance:none}
+#q::placeholder{color:#8b93a1;font-weight:500}
+#clear{position:absolute;right:9px;top:9px;width:40px;height:40px;border:0;border-radius:50%;background:#e5e7eb;font-size:26px;line-height:1;display:none}
+#clear.show{display:block;animation:pop .18s ease-out}
+#help{flex:none;width:48px;height:48px;margin-left:10px;border:0;border-radius:50%;background:var(--accent);color:#fff;font-size:26px;font-weight:900;font-family:Georgia,serif}
 
-        .search-wrapper {
-            position: relative;
-            width: 100%;
-        }
-        .search-box {
-            width: 100%;
-            height: 58px;
-            padding: 0 46px 0 20px;
-            font-size: 20px;
-            color: #111827;
-            background-color: #ffffff;
-            border: 2px solid #111827;
-            border-radius: 26px;
-            outline: none;
-        }
-        .search-box::placeholder {
-            color: #9ca3af;
-            letter-spacing: 1px;
-        }
-        .clear-btn {
-            position: absolute;
-            right: 14px;
-            top: 50%;
-            transform: translateY(-50%);
-            background: none;
-            border: none;
-            font-size: 24px;
-            line-height: 1;
-            color: #6b7280;
-            cursor: pointer;
-            display: none;
-            padding: 4px 8px;
-        }
+.cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-gap:8px;gap:8px;margin-top:10px}
+.cat{position:relative;height:48px;border:2px solid transparent;border-radius:15px;background:var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;transition:transform .12s,opacity .2s,box-shadow .12s}
+.cat b{font-size:18px;letter-spacing:.3px}
+.cat.active{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink);transform:translateY(-1px)}
+.cat.none{opacity:.42}
+.cat:active{transform:scale(.94)}
+.cat i{position:absolute;top:-6px;right:-3px;min-width:20px;padding:0 5px;border-radius:10px;background:var(--ink);color:#fff;font-size:11px;font-style:normal;font-weight:700;line-height:20px}
+.cat i:empty{display:none}
+[data-cat=all]{--c:var(--all)}[data-cat=amb]{--c:var(--amb)}[data-cat=fru]{--c:var(--fru)}[data-cat=veg]{--c:var(--veg)}
+[data-cat=chi]{--c:var(--chi)}[data-cat=fro]{--c:var(--fro)}[data-cat=nof]{--c:var(--nof)}[data-cat=bul]{--c:var(--bul)}
 
-        .list-frame {
-            border: 2px solid #111827;
-            padding: 12px;
-            background-color: #ffffff;
-            margin-top: 4px;
-        }
-        #productList {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-        .product-card {
-            border-radius: 18px;
-            padding: 12px 16px;
-            color: #111827;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-            background-color: #f3f4f6;
-        }
-        .product-card[data-cat="amb"] { background-color: var(--cat-amb); }
-        .product-card[data-cat="fru"] { background-color: var(--cat-fru); }
-        .product-card[data-cat="veg"] { background-color: var(--cat-veg); }
-        .product-card[data-cat="chi"] { background-color: var(--cat-chi); }
-        .product-card[data-cat="fro"] { background-color: var(--cat-fro); }
-        .product-card[data-cat="nof"] { background-color: var(--cat-nof); }
-        .product-card[data-cat="bul"] { background-color: var(--cat-bul); }
+main{padding-top:12px;padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+.status{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:var(--muted);padding:10px 4px 0}
+.status span:last-child{text-align:right;padding-left:10px}
+.card{background:var(--c,#fff);border-radius:20px;padding:12px 14px 14px;margin-bottom:10px;box-shadow:0 2px 8px rgba(31,41,55,.07)}
+.card.in{animation:rise .28s ease-out both}
+.meta{display:flex;justify-content:space-between;font-size:15px;font-weight:600}
+.meta span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta span:last-child{flex:none;padding-left:10px}
+.name{font-size:25px;font-weight:800;line-height:1.15;margin:3px 0 9px;word-wrap:break-word;overflow-wrap:anywhere}
+.nums{display:flex;flex-wrap:wrap}
+.num{background:rgba(255,255,255,.92);border-radius:12px;padding:4px 12px 5px;margin-right:8px}
+.num strong{display:block;padding:3px 0;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15}
+.num.plu{margin-left:auto;margin-right:0;text-align:right}
+.num.sub{background:var(--red);color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.9)}
+mark{background:var(--yellow);color:var(--ink);border-radius:3px;padding:0 1px}
+.empty{text-align:center;padding:36px 16px;font-size:19px;color:var(--muted)}
+.big{display:block;width:100%;margin-top:16px;padding:15px;border:0;border-radius:18px;background:var(--accent);color:#fff;font-size:18px;font-weight:700}
 
-        .card-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: baseline;
-            gap: 10px;
-            font-size: 16px;
-            font-weight: 500;
-        }
-        .card-brand {
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-        .card-size {
-            flex-shrink: 0;
-            text-align: right;
-        }
-        .product-name {
-            font-size: 28px;
-            font-weight: 800;
-            line-height: 1.12;
-            margin: 2px 0;
-            word-break: break-word;
-        }
-        .card-bottom {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 19px;
-            font-weight: 500;
-            margin-top: 2px;
-        }
-        .product-code.sub {
-            background-color: #dc2626;
-            color: #ffffff;
-            font-weight: 800;
-            padding: 2px 10px;
-            border-radius: 8px;
-            line-height: 1.15;
-        }
+#about{position:fixed;top:0;right:0;bottom:0;left:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(15,23,42,.48);visibility:hidden;opacity:0;transition:opacity .22s,visibility 0s .22s}
+#about.open{visibility:visible;opacity:1;transition:opacity .22s}
+.sheet{width:100%;max-width:520px;margin:0 auto;height:88%;display:flex;flex-direction:column;background:#fff;border-radius:24px 24px 0 0;transform:translateY(100%);transition:transform .28s ease-out}
+#about.open .sheet{transform:none}
+.sheet-top{display:flex;justify-content:space-between;align-items:center;padding:12px 14px 10px 20px;border-bottom:1px solid #e5e7eb;font-weight:800;font-size:19px}
+#close{border:0;border-radius:22px;background:var(--accent);color:#fff;font-weight:700;font-size:16px;padding:11px 18px}
+#doc{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:6px 20px calc(30px + env(safe-area-inset-bottom));font-size:17px;line-height:1.5}
+#doc h1{font-size:24px;margin:14px 0 8px}#doc h2{font-size:20px;margin:22px 0 8px;color:var(--accent)}#doc h3{font-size:17px;margin:16px 0 6px}
+#doc p{margin:8px 0}#doc ul,#doc ol{padding-left:24px;margin:8px 0}#doc li{margin:5px 0}
+#doc hr{border:0;border-top:1px solid #e5e7eb;margin:18px 0}
+#doc code{background:#eef1f6;border-radius:5px;padding:1px 5px;font-size:15px}
+#doc a{color:var(--accent)}
+html.locked,html.locked body{overflow:hidden}
 
-        .status-bar {
-            text-align: center;
-            font-size: 11px;
-            color: #6b7280;
-            margin-top: 10px;
-        }
-    </style>
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes pop{from{transform:scale(.4)}to{transform:scale(1)}}
+@media (max-height:500px){header{position:relative}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
 
-<div class="container">
-    <div class="header-sticky">
-        <div class="filter-grid">
-            <button class="cat-btn active" data-cat="all" onclick="filterCategory('all', this)">ALL</button>
-            <button class="cat-btn" data-cat="amb" onclick="filterCategory('amb', this)">AMB</button>
-            <button class="cat-btn" data-cat="fru" onclick="filterCategory('fru', this)">FRU</button>
-            <button class="cat-btn" data-cat="veg" onclick="filterCategory('veg', this)">VEG</button>
-            <button class="cat-btn" data-cat="chi" onclick="filterCategory('chi', this)">CHI</button>
-            <button class="cat-btn" data-cat="fro" onclick="filterCategory('fro', this)">FRO</button>
-            <button class="cat-btn" data-cat="nof" onclick="filterCategory('nof', this)">NOF</button>
-            <button class="cat-btn" data-cat="bul" onclick="filterCategory('bul', this)">BUL</button>
-        </div>
-
-        <div class="search-wrapper">
-            <input type="text" id="searchInput" class="search-box" placeholder="SEARCH" autocomplete="off">
-            <button id="clearBtn" class="clear-btn" onclick="clearSearch()">×</button>
-        </div>
+<header>
+  <div class="wrap">
+    <div class="search-row">
+      <form class="search" id="form" role="search" action="#">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg>
+        <input type="search" id="q" placeholder="Search…" aria-label="Search by name, brand or code" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+        <button type="button" id="clear" aria-label="Clear search">×</button>
+      </form>
+      <button type="button" id="help" aria-label="Help">i</button>
     </div>
+    <div class="cats" id="cats"></div>
+    <div class="status"><span id="count" aria-live="polite"></span><span id="sync">Loading…</span></div>
+  </div>
+</header>
 
-    <div class="list-frame">
-        <div id="productList"></div>
-    </div>
-    <div id="statusBar" class="status-bar">Adatok betöltése...</div>
+<main class="wrap">
+  <div id="list"></div>
+</main>
+
+<div id="about" role="dialog" aria-modal="true" aria-label="Help">
+  <div class="sheet">
+    <div class="sheet-top"><span>Help</span><button type="button" id="close">Close ×</button></div>
+    <div id="doc" tabindex="-1"></div>
+  </div>
 </div>
 
 <script>
-    const CSV_URL = "https://docs.google.com/spreadsheets/d/1g6jG9dZTZFhDfw1doteI7hyj2sjFBLUf7do48qvXccE/export?format=csv";
-    const fallbackData = `You are offline,all,0,0,,,,`;
+(function () {
+  'use strict';
+  var CSV_URL = 'https://docs.google.com/spreadsheets/d/1g6jG9dZTZFhDfw1doteI7hyj2sjFBLUf7do48qvXccE/export?format=csv';
+  var CACHE = 'lidl_plu_cache', ABOUT_CACHE = 'lidl_about_cache';
+  var CATS = ['all','amb','fru','veg','chi','fro','nof','bul'];
+  var ALIAS = {ambient:'amb',fruit:'fru',cold:'chi',frozen:'fro','non-food':'nof',nonfood:'nof',bulk:'bul'};
+  var FALLBACK_ABOUT = [
+    '# Lidl Product Finder',
+    'A quick product search: type a name, brand or number to see the product code.',
+    '## Searching',
+    '1. Tap the **Search** box.',
+    '2. Start typing. The list updates as you type.',
+    '3. Tap **×** to clear.',
+    '- You can search by **name, brand, size or number**.',
+    '- You can type several words, **in any order**.',
+    '- Capital letters and accents do not matter.',
+    '- When you type a number, the exact match comes first. `42` also finds `042`.',
+    '- Matching text is **highlighted in yellow**.',
+    '## Categories',
+    'Tap a button to see only that category. **ALL** shows everything.',
+    '- **AMB**: ambient',
+    '- **FRU**: fruit',
+    '- **VEG**: vegetables',
+    '- **CHI**: chilled',
+    '- **FRO**: frozen',
+    '- **NOF**: non-food',
+    '- **BUL**: bulk',
+    '## Updates and offline use',
+    '- **✅ Up to date**: you see the latest list.',
+    '- **⚠️ Offline, saved data**: you see the last list saved on your phone.',
+    'If `about.md` could not be fetched (for example when opened locally via `file://`), this built-in copy is shown.'
+  ].join('\n');
 
-    let products = [];
-    let currentCategory = 'all';
+  function $(id) { return document.getElementById(id); }
+  var q = $('q'), list = $('list'), clearBtn = $('clear');
+  var products = [], current = 'all', lastRaw = '', lastFetch = 0, loading = true;
 
-    function normalizeCategory(raw) {
-        const c = (raw || '').trim().toLowerCase();
-        const map = {
-            'amb': 'amb',
-            'ambient': 'amb',
-            'fru': 'fru',
-            'fruit': 'fru',
-            'veg': 'veg',
-            'chi': 'chi',
-            'cold': 'chi',
-            'fro': 'fro',
-            'frozen': 'fro',
-            'nof': 'nof',
-            'non-food': 'nof',
-            'nonfood': 'nof',
-            'bul': 'bul',
-            'bulk': 'bul'
-        };
-        return map[c] || c || 'all';
+  function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+  function fold(s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+  function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  function parseRows(text) {
+    var rows = [], row = [], cell = '', quoted = false, i, c;
+    for (i = 0; i < text.length; i++) {
+      c = text[i];
+      if (quoted) {
+        if (c !== '"') cell += c;
+        else if (text[i + 1] === '"') { cell += '"'; i++; }
+        else quoted = false;
+      } else if (c === '"') quoted = true;
+      else if (c === ',') { row.push(cell); cell = ''; }
+      else if (c === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
+      else if (c !== '\r') cell += c;
+    }
+    row.push(cell); rows.push(row);
+    return rows;
+  }
+
+  function parseCSV(text) {
+    var rows = parseRows(text.replace(/^\uFEFF/, '')), out = [];
+    var head = rows[0].map(function (s) { return s.trim().toLowerCase(); });
+    var hasHead = ['category','plu','brand'].some(function (h) { return head.indexOf(h) > -1; });
+    rows.slice(hasHead ? 1 : 0).forEach(function (r) {
+      function col(n) { return (r[n] || '').trim(); }
+      var name = col(0), code = col(2), plu = col(3);
+      if (!name && !code && !plu) return;
+      var sub = (code + plu).indexOf('*') > -1;
+      code = code.replace(/\*/g, '').trim();
+      plu = plu.replace(/\*/g, '').trim();
+      if (/^0*$/.test(plu)) plu = '';
+      while (plu && plu.length < 3) plu = '0' + plu;
+      var cat = col(1).toLowerCase();
+      var p = { name: name || '—', cat: ALIAS[cat] || cat || 'all', code: code || '0', plu: plu,
+                size: col(6), brand: col(7), sub: sub };
+      p.fName = fold(p.name);
+      p.hay = fold([p.name, p.brand, p.size, p.code, p.plu].join(' '));
+      out.push(p);
+    });
+    return out.sort(function (a, b) { return a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }); });
+  }
+
+  function rank(p, query) {
+    if (/^\d+$/.test(query)) {
+      var n = query.replace(/^0+/, '');
+      if (p.plu.replace(/^0+/, '') === n || p.code === query) return 0;
+      if (p.plu.indexOf(query) === 0 || p.code.indexOf(query) === 0) return 1;
+    }
+    if (p.fName.indexOf(query) === 0) return 2;
+    if ((' ' + p.fName).indexOf(' ' + query) > -1) return 3;
+    return 4;
+  }
+
+  function mark(text, words) {
+    if (!words.length) return esc(text);
+    var plain = '', map = [], hit = [], i, j, f;
+    for (i = 0; i < text.length; i++) {
+      f = fold(text[i]);
+      for (j = 0; j < f.length; j++) { plain += f[j]; map.push(i); }
+    }
+    words.forEach(function (w) {
+      for (var at = plain.indexOf(w); at > -1; at = plain.indexOf(w, at + 1))
+        for (var k = at; k < at + w.length; k++) hit[map[k]] = true;
+    });
+    var out = '', open = false;
+    for (i = 0; i < text.length; i++) {
+      if (!!hit[i] !== open) { open = !open; out += open ? '<mark>' : '</mark>'; }
+      out += esc(text[i]);
+    }
+    return out + (open ? '</mark>' : '');
+  }
+
+  function num(cls, value, words) {
+    return '<div class="num ' + cls + '"><strong>' + mark(value, words) + '</strong></div>';
+  }
+
+  function card(p, words, i) {
+    return '<article class="card' + (i < 8 ? ' in" style="animation-delay:' + i * 30 + 'ms' : '') + '" data-cat="' + esc(p.cat) + '">' +
+      '<div class="meta"><span>' + mark(p.brand, words) + '</span><span>' + mark(p.size, words) + '</span></div>' +
+      '<div class="name">' + mark(p.name, words) + '</div><div class="nums">' +
+      num(p.sub ? 'sub' : '', p.code, words) +
+      (p.plu ? num('plu', p.plu, words) : '') + '</div></article>';
+  }
+
+  function render() {
+    var query = fold(q.value).trim().replace(/\s+/g, ' ');
+    var words = query ? query.split(' ') : [];
+    var counts = {}, shown = [];
+    clearBtn.classList.toggle('show', q.value.length > 0);
+
+    var found = products.filter(function (p) {
+      return words.every(function (w) { return p.hay.indexOf(w) > -1; });
+    });
+    found.forEach(function (p) {
+      counts[p.cat] = (counts[p.cat] || 0) + 1;
+      if (current === 'all' || p.cat === current) shown.push(p);
+    });
+    if (query) {
+      shown.sort(function (a, b) { return rank(a, query) - rank(b, query) || a.name.localeCompare(b.name); });
     }
 
-    function splitCSVLine(line) {
-        const result = [];
-        let current = '';
-        let inQuotes = false;
+    Array.prototype.forEach.call($('cats').children, function (btn) {
+      var id = btn.getAttribute('data-cat');
+      var n = id === 'all' ? found.length : counts[id] || 0;
+      btn.querySelector('i').textContent = query && n ? n : '';
+      btn.classList.toggle('none', !!query && !n);
+    });
 
-        for (let i = 0; i < line.length; i++) {
-            const ch = line[i];
-            if (ch === '"') {
-                if (inQuotes && line[i + 1] === '"') {
-                    current += '"';
-                    i++;
-                } else {
-                    inQuotes = !inQuotes;
-                }
-            } else if (ch === ',' && !inQuotes) {
-                result.push(current);
-                current = '';
-            } else {
-                current += ch;
-            }
-        }
-        result.push(current);
-        return result;
+    $('count').textContent = products.length ? shown.length + (shown.length === 1 ? ' product' : ' products') : '';
+
+    if (shown.length) {
+      list.innerHTML = shown.map(function (p, i) { return card(p, words, i); }).join('');
+    } else if (!products.length) {
+      list.innerHTML = '<div class="empty">' + (loading ? 'Loading products…' :
+        'Could not load the products.<br>Check your internet connection.<button type="button" class="big" data-act="retry">Try again</button>') + '</div>';
+    } else {
+      list.innerHTML = '<div class="empty">No results.' +
+        (found.length ? '<button type="button" class="big" data-act="all">Show all results (' + found.length + ')</button>' :
+         query ? '<button type="button" class="big" data-act="clear">Clear search</button>' : '') + '</div>';
     }
+  }
 
-    function formatPlu(rawPlu) {
-        const cleaned = (rawPlu || '').trim();
-        if (!cleaned || /^0+$/.test(cleaned)) return '';
-        return cleaned.padStart(3, '0');
+  function toTop() { window.scrollTo(0, 0); }
+
+  function setCategory(id) {
+    current = id;
+    Array.prototype.forEach.call($('cats').children, function (btn) {
+      var on = btn.getAttribute('data-cat') === id;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-pressed', on);
+    });
+    toTop();
+    render();
+  }
+
+  function refresh() {
+    lastFetch = Date.now();
+    loading = true;
+    $('sync').textContent = 'Updating…';
+    if (!products.length) render();
+    fetch(CSV_URL, { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then(function (text) {
+        if (/^\s*</.test(text) || text.indexOf(',') < 0) throw new Error('not csv');
+        var next = parseCSV(text);
+        if (!next.length) throw new Error('empty');
+        loading = false;
+        $('sync').textContent = '✅ Up to date';
+        save(CACHE, text);
+        if (text !== lastRaw) { lastRaw = text; products = next; render(); }
+      })
+      .catch(function () {
+        loading = false;
+        $('sync').textContent = products.length ? '⚠️ Offline, saved data' : '⚠️ Offline';
+        if (!products.length) render();
+      });
+  }
+
+  function markdown(src) {
+    var html = '', tag = '';
+    function inline(s) {
+      return esc(s)
+        .replace(/`([^`]+)`/g, '<code>$1</code>')
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+        .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
     }
+    function end() { if (tag) { html += '</' + tag + '>'; tag = ''; } }
+    src.split(/\r?\n/).forEach(function (line) {
+      var m;
+      if (/^---+$/.test(line.trim())) { end(); html += '<hr>'; }
+      else if ((m = line.match(/^(#{1,3})\s+(.*)/))) { end(); html += '<h' + m[1].length + '>' + inline(m[2]) + '</h' + m[1].length + '>'; }
+      else if ((m = line.match(/^\s*([-*]|\d+\.)\s+(.*)/))) {
+        var t = /\d/.test(m[1]) ? 'ol' : 'ul';
+        if (tag !== t) { end(); tag = t; html += '<' + t + '>'; }
+        html += '<li>' + inline(m[2]) + '</li>';
+      }
+      else { end(); if (line.trim()) html += '<p>' + inline(line) + '</p>'; }
+    });
+    end();
+    return html;
+  }
 
-    function parseCSV(text) {
-        const lines = text.split(/\r?\n/);
-        if (!lines.length || !lines[0].trim()) return [];
+  var about = $('about'), doc = $('doc');
+  function showAbout() {
+    about.classList.add('open');
+    document.documentElement.classList.add('locked');
+    q.blur();
+    var cached = load(ABOUT_CACHE);
+    doc.innerHTML = markdown(cached || FALLBACK_ABOUT);
+    doc.scrollTop = 0;
+    setTimeout(function () { $('close').focus(); }, 50);
+    fetch('about.md', { cache: 'no-cache' })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then(function (text) {
+        if (/^\s*<!DOCTYPE|^\s*<html/i.test(text)) throw new Error('not markdown');
+        save(ABOUT_CACHE, text);
+        if (text !== cached) doc.innerHTML = markdown(text);
+      })
+      .catch(function () {
+        if (!cached) doc.innerHTML = markdown(FALLBACK_ABOUT) + '<p><a href="about.md" target="_blank" rel="noopener">Open about.md</a></p>';
+      });
+    history.pushState({ about: true }, '');
+  }
+  function hideAbout() {
+    about.classList.remove('open');
+    document.documentElement.classList.remove('locked');
+    $('help').focus();
+  }
+  function closeAbout() {
+    if (history.state && history.state.about) history.back(); else hideAbout();
+  }
 
-        const firstCols = splitCSVLine(lines[0]).map(s => s.trim().toLowerCase());
-        const hasHeader = firstCols.includes('category') || firstCols.includes('plu') || firstCols.includes('brand');
-        const startLine = hasHeader ? 1 : 0;
-        const parsed = [];
+  $('cats').innerHTML = CATS.map(function (c) {
+    return '<button type="button" class="cat' + (c === 'all' ? ' active' : '') + '" data-cat="' + c +
+      '" aria-pressed="' + (c === 'all') + '"><b>' + c.toUpperCase() + '</b><i></i></button>';
+  }).join('');
 
-        for (let i = startLine; i < lines.length; i++) {
-            const currentLine = lines[i].trim();
-            if (!currentLine) continue;
+  $('cats').addEventListener('click', function (e) {
+    var btn = e.target.closest('.cat');
+    if (btn) setCategory(btn.getAttribute('data-cat'));
+  });
+  list.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-act]');
+    if (!btn) return;
+    var act = btn.getAttribute('data-act');
+    if (act === 'all') setCategory('all');
+    if (act === 'clear') { q.value = ''; render(); q.focus(); }
+    if (act === 'retry') refresh();
+  });
+  var timer;
+  q.addEventListener('input', function () {
+    clearTimeout(timer);
+    timer = setTimeout(function () { toTop(); render(); }, 80);
+  });
+  $('form').addEventListener('submit', function (e) { e.preventDefault(); clearTimeout(timer); render(); q.blur(); });
+  clearBtn.addEventListener('click', function () { q.value = ''; toTop(); render(); q.focus(); });
+  list.addEventListener('touchmove', function () { if (document.activeElement === q) q.blur(); }, { passive: true });
+  $('help').addEventListener('click', showAbout);
+  $('close').addEventListener('click', closeAbout);
+  about.addEventListener('click', function (e) { if (e.target === about) closeAbout(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && about.classList.contains('open')) closeAbout();
+  });
+window.addEventListener('popstate', hideAbout);
+  window.addEventListener('online', refresh);
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && Date.now() - lastFetch > 5 * 60 * 1000) refresh();
+  });
 
-            const cols = splitCSVLine(currentLine);
-            const name = (cols[0] || '').trim();
-            const category = normalizeCategory(cols[1]);
-            let code = (cols[2] || '').trim();
-            let plu = (cols[3] || '').trim();
-            const size = (cols[6] || '').trim();
-            const brand = (cols[7] || '').trim();
-
-            if (!name && !code && !plu) continue;
-
-            let isSubstituted = false;
-            if (code.includes('*') || plu.includes('*')) {
-                isSubstituted = true;
-                code = code.replace(/\*/g, '').trim();
-                plu = plu.replace(/\*/g, '').trim();
-            }
-
-            parsed.push({
-                name: name || '—',
-                category,
-                code: code || '0',
-                plu: formatPlu(plu),
-                size,
-                brand,
-                isSubstituted
-            });
-        }
-
-        parsed.sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
-        return parsed;
-    }
-
-    function displayProducts(filteredProducts) {
-        const listContainer = document.getElementById('productList');
-        listContainer.innerHTML = '';
-
-        if (!filteredProducts.length) {
-            listContainer.innerHTML = '<div style="text-align:center; padding:24px; color:#6b7280;">Nincs találat.</div>';
-            return;
-        }
-
-        filteredProducts.forEach(product => {
-            const card = document.createElement('div');
-            card.className = 'product-card';
-            card.setAttribute('data-cat', product.category);
-
-            const codeClass = product.isSubstituted ? 'product-code sub' : 'product-code';
-            const pluHtml = product.plu ? `<span>${product.plu}</span>` : '';
-
-            card.innerHTML = `
-                <div class="card-top">
-                    <span class="card-brand">${product.brand}</span>
-                    <span class="card-size">${product.size}</span>
-                </div>
-                <div class="product-name">${product.name}</div>
-                <div class="card-bottom">
-                    <span class="${codeClass}">${product.code}</span>
-                    ${pluHtml}
-                </div>
-            `;
-            listContainer.appendChild(card);
-        });
-    }
-
-    function filterData() {
-        const input = document.getElementById('searchInput');
-        const clearBtn = document.getElementById('clearBtn');
-        const query = input.value.toLowerCase().trim();
-
-        clearBtn.style.display = query.length > 0 ? 'block' : 'none';
-
-        const filtered = products.filter(product => {
-            const matchesSearch =
-                product.name.toLowerCase().includes(query) ||
-                product.brand.toLowerCase().includes(query) ||
-                product.size.toLowerCase().includes(query) ||
-                product.code.toLowerCase().includes(query) ||
-                product.plu.toLowerCase().includes(query);
-            const matchesCategory = currentCategory === 'all' || product.category === currentCategory;
-            return matchesSearch && matchesCategory;
-        });
-        displayProducts(filtered);
-    }
-
-    function clearSearch() {
-        const input = document.getElementById('searchInput');
-        input.value = '';
-        filterData();
-        input.focus();
-    }
-
-    function filterCategory(category, buttonElement) {
-        currentCategory = category;
-        document.querySelectorAll('.cat-btn').forEach(btn => btn.classList.remove('active'));
-        buttonElement.classList.add('active');
-        filterData();
-    }
-
-    function initApp() {
-        const cachedData = localStorage.getItem('lidl_plu_cache');
-        if (cachedData) {
-            products = parseCSV(cachedData);
-            document.getElementById('statusBar').innerText = "Adatbázis betöltve a gyorsítótárból.";
-        } else {
-            products = parseCSV(fallbackData);
-            document.getElementById('statusBar').innerText = "Alapértelmezett adatok használata.";
-        }
-        filterData();
-
-        fetch(CSV_URL)
-            .then(response => {
-                if (!response.ok) throw new Error('Hálózati hiba');
-                return response.text();
-            })
-            .then(freshData => {
-                if (freshData && freshData.includes(',')) {
-                    localStorage.setItem('lidl_plu_cache', freshData);
-                    products = parseCSV(freshData);
-                    filterData();
-                    document.getElementById('statusBar').innerText = "Adatbázis szinkronizálva a Google Sheets-szel.";
-                }
-            })
-            .catch(() => {
-                document.getElementById('statusBar').innerText = "Off-line mód (gyorsítótárazott adatok).";
-            });
-    }
-
-    document.getElementById('searchInput').addEventListener('input', filterData);
-    initApp();
+  var cached = load(CACHE);
+  if (cached) { lastRaw = cached; products = parseCSV(cached); }
+  render();
+  refresh();
+})();
 </script>
-
 </body>
 </html>
