@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#f5efe6">
-<title>Lidl Product Finder</title>
+<title>BraCode</title>
 <style>
 :root{--ink:#1f2937;--muted:#64748b;--bg:#f4f5f7;--accent:#2b6cb0;--yellow:#f6e58d;--red:#c53030;
   --all:#fcfcfd;--amb:#f3dfb0;--fru:#f2c6a0;--veg:#cfe3b8;--chi:#bce0e3;--fro:#e2e6ec;--nof:#dcd0eb;--bul:#ebb6b6}
@@ -148,12 +148,12 @@ html.locked,html.locked body{overflow:hidden}
   'use strict';
   var CSV_URL = 'https://docs.google.com/spreadsheets/d/1g6jG9dZTZFhDfw1doteI7hyj2sjFBLUf7do48qvXccE/export?format=csv';
   /* Paste the Web app URL from Apps Script between the quotes (ends with /exec) */
-  var API_URL = 'https://script.google.com/macros/s/AKfycbz2rFu32SgZq2torvYkwClXent5uSwD3dCJO1qeUSyhsz4BfuTg4n7Uk2rgpfJCsAMR/exec';
-  var CACHE = 'lidl_plu_cache', ABOUT_CACHE = 'lidl_about_cache';
+  var API_URL = '';
+  var CACHE = 'bracode_cache', ABOUT_CACHE = 'bracode_about_cache';
   var CATS = ['all','amb','fru','veg','chi','fro','nof','bul'];
   var ALIAS = {ambient:'amb',fruit:'fru',cold:'chi',frozen:'fro','non-food':'nof',nonfood:'nof',bulk:'bul'};
   var FALLBACK_ABOUT = [
-    '# Lidl Product Finder',
+    '# BraCode',
     'A quick product search: type a name, brand or number to see the product code.',
     '## Searching',
     '1. Tap the **Search** box.',

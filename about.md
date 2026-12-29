@@ -1,4 +1,4 @@
-# Lidl Product Finder
+# BraCode
 
 A quick product search: type a name, brand or number to see the product code.
 
@@ -36,6 +36,21 @@ While you search, the small number on each button shows how many results are in 
 - Bottom right: PLU number, if there is one.
 - A **red** code means a substituted item.
 
+## Editing
+
+Only people with a PIN can edit. Editing needs internet.
+
+1. Tap **✎** next to the search box and enter your 6-digit PIN.
+2. Tap **✎** on a card to change it, or **+** to add a product.
+3. Fill in the form and tap **Preview**.
+4. Check the card, then tap **Confirm**.
+
+- You need a **name**, a **category**, and a **code or PLU**.
+- If the code or PLU is already used, you get a warning.
+- **Hide this product** removes it from the list. In editing mode you can still see it and show it again.
+- If a search finds nothing, tap **Add this product**.
+- Tap **✎** next to the search box again when you finish. Editing also closes after 15 minutes without changes.
+
 ## Updates and offline use
 
 The data comes from a Google Sheet. The page updates when you open it, when your connection returns, and when you come back to it after 5 minutes.
@@ -49,19 +64,22 @@ If the page is already open, search works without internet. Reopening it without
 
 The column order matters:
 
-- **A**: name
-- **B**: category (`amb`, `fru`, `veg`, `chi`, `fro`, `nof`, `bul`; or `ambient`, `fruit`, `cold`, `frozen`, `non-food`, `bulk`)
-- **C**: product code (shows `0` if empty)
-- **D**: PLU (padded to 3 digits, hidden if only zeros)
-- **E, F**: not used
+- **A**: full name (formula joining E and F)
+- **B**: category (`AMB`, `FRU`, `VEG`, `CHI`, `FRO`, `NOF`, `BUL`)
+- **C**: product code (EAN / IAN)
+- **D**: PLU (not every product has one)
+- **E**: product name
+- **F**: description
 - **G**: size
 - **H**: brand
+- **I**: ID (filled automatically, do not change)
+- **J**: hidden (any text hides the product)
 
-Add `*` to the code or PLU to make the code red. The sheet must be viewable by anyone with the link.
+A `*` after the code or PLU makes the code red. Only the sheet owner should delete rows.
 
 ## Files
 
 - `index.html`: the page
 - `about.md`: this help text
 
-Keep both files **in the same folder**. To change the help text, edit `about.md`.
+Keep both files **in the same folder**.
