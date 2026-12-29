@@ -28,7 +28,9 @@ header .wrap{padding-top:10px;padding-bottom:12px}
 #q::placeholder{color:#8b93a1;font-weight:500}
 #clear{position:absolute;right:9px;top:9px;width:40px;height:40px;border:0;border-radius:50%;background:#e5e7eb;font-size:26px;line-height:1;display:none}
 #clear.show{display:block;animation:pop .18s ease-out}
-#help{flex:none;width:48px;height:48px;margin-left:10px;border:0;border-radius:50%;background:var(--accent);color:#fff;font-size:26px;font-weight:900;font-family:Georgia,serif}
+#help,#edit{flex:none;width:44px;height:44px;margin-left:8px;border:0;border-radius:50%;background:var(--accent);color:#fff;font-size:26px;font-weight:900;font-family:Georgia,serif}
+#edit{background:#fff;color:var(--accent);border:2.5px solid #d6cbb9;font-family:inherit;font-size:22px}
+#edit.on{background:var(--ink);border-color:var(--ink);color:#fff}
 
 .cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-gap:8px;gap:8px;margin-top:10px}
 .cat{position:relative;height:48px;border:2px solid transparent;border-radius:15px;background:var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;transition:transform .12s,opacity .2s,box-shadow .12s}
@@ -59,18 +61,41 @@ mark{background:var(--yellow);color:var(--ink);border-radius:3px;padding:0 1px}
 .empty{text-align:center;padding:36px 16px;font-size:19px;color:var(--muted)}
 .big{display:block;width:100%;margin-top:16px;padding:15px;border:0;border-radius:18px;background:var(--accent);color:#fff;font-size:18px;font-weight:700}
 
-#about{position:fixed;top:0;right:0;bottom:0;left:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(15,23,42,.48);visibility:hidden;opacity:0;transition:opacity .22s,visibility 0s .22s}
-#about.open{visibility:visible;opacity:1;transition:opacity .22s}
+.overlay{position:fixed;top:0;right:0;bottom:0;left:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(15,23,42,.48);visibility:hidden;opacity:0;transition:opacity .22s,visibility 0s .22s}
+.overlay.open{visibility:visible;opacity:1;transition:opacity .22s}
 .sheet{width:100%;max-width:520px;margin:0 auto;height:88%;display:flex;flex-direction:column;background:#fff;border-radius:24px 24px 0 0;transform:translateY(100%);transition:transform .28s ease-out}
-#about.open .sheet{transform:none}
+.overlay.open .sheet{transform:none}
 .sheet-top{display:flex;justify-content:space-between;align-items:center;padding:12px 14px 10px 20px;border-bottom:1px solid #e5e7eb;font-weight:800;font-size:19px}
-#close{border:0;border-radius:22px;background:var(--accent);color:#fff;font-weight:700;font-size:16px;padding:11px 18px}
-#doc{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:6px 20px calc(30px + env(safe-area-inset-bottom));font-size:17px;line-height:1.5}
+.close{border:0;border-radius:22px;background:var(--accent);color:#fff;font-weight:700;font-size:16px;padding:11px 18px}
+#doc,#body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:6px 20px calc(30px + env(safe-area-inset-bottom));font-size:17px;line-height:1.5}
 #doc h1{font-size:24px;margin:14px 0 8px}#doc h2{font-size:20px;margin:22px 0 8px;color:var(--accent)}#doc h3{font-size:17px;margin:16px 0 6px}
 #doc p{margin:8px 0}#doc ul,#doc ol{padding-left:24px;margin:8px 0}#doc li{margin:5px 0}
 #doc hr{border:0;border-top:1px solid #e5e7eb;margin:18px 0}
 #doc code{background:#eef1f6;border-radius:5px;padding:1px 5px;font-size:15px}
 #doc a{color:var(--accent)}
+.card{position:relative}
+.card.hidden-item{opacity:.55}
+.pencil{position:absolute;right:10px;bottom:14px;width:44px;height:44px;border:0;border-radius:50%;background:var(--ink);color:#fff;font-size:20px}
+.editing .card .nums{padding-right:52px;min-height:44px}
+.tag{font-size:13px;font-weight:700;margin-bottom:4px}
+#add{position:fixed;right:max(16px,calc(50% - 244px));bottom:calc(18px + env(safe-area-inset-bottom));z-index:15;width:62px;height:62px;border:0;border-radius:50%;background:var(--accent);color:#fff;font-size:36px;line-height:1;box-shadow:0 6px 16px rgba(31,41,55,.3);display:none;animation:pop .2s ease-out}
+.editing #add{display:block}
+.editing main{padding-bottom:110px}
+.field{display:block;margin-top:14px;font-size:14px;font-weight:700;color:var(--muted)}
+.field input[type=text],.field input[type=password]{display:block;width:100%;margin-top:4px;height:50px;padding:0 14px;font-size:19px;color:var(--ink);background:#fff;border:2px solid #cbd5e1;border-radius:14px}
+.field input:focus{border-color:var(--accent);outline:0}
+.picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-gap:8px;gap:8px;margin-top:4px}
+.picker button{height:46px;border:2px solid transparent;border-radius:13px;background:var(--c);color:var(--ink);font-weight:800}
+.picker button.active{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.check{display:flex;align-items:center;margin-top:18px;font-size:18px;font-weight:700}
+.check input{width:28px;height:28px;margin-right:12px;accent-color:var(--red)}
+.msg{margin-top:14px;font-weight:700;color:var(--red)}
+.msg:empty{display:none}
+.big.alt{background:#e5e7eb;color:var(--ink)}
+.big:disabled{opacity:.5}
+#body .card{margin-top:14px}
+#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));z-index:30;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 20px;border-radius:22px;font-weight:700;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .25s}
+#toast.show{opacity:1}
 html.locked,html.locked body{overflow:hidden}
 
 @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
@@ -89,6 +114,7 @@ html.locked,html.locked body{overflow:hidden}
         <input type="search" id="q" placeholder="Search…" aria-label="Search by name, brand or code" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
         <button type="button" id="clear" aria-label="Clear search">×</button>
       </form>
+      <button type="button" id="edit" aria-label="Edit products" aria-pressed="false">✎</button>
       <button type="button" id="help" aria-label="Help">i</button>
     </div>
     <div class="cats" id="cats"></div>
@@ -100,9 +126,19 @@ html.locked,html.locked body{overflow:hidden}
   <div id="list"></div>
 </main>
 
-<div id="about" role="dialog" aria-modal="true" aria-label="Help">
+<button type="button" id="add" aria-label="Add product">+</button>
+<div id="toast" role="status"></div>
+
+<div id="panel" class="overlay" role="dialog" aria-modal="true" aria-labelledby="title">
   <div class="sheet">
-    <div class="sheet-top"><span>Help</span><button type="button" id="close">Close ×</button></div>
+    <div class="sheet-top"><span id="title"></span><button type="button" class="close" id="cancel">Close ×</button></div>
+    <div id="body"></div>
+  </div>
+</div>
+
+<div id="about" class="overlay" role="dialog" aria-modal="true" aria-label="Help">
+  <div class="sheet">
+    <div class="sheet-top"><span>Help</span><button type="button" class="close" id="close">Close ×</button></div>
     <div id="doc" tabindex="-1"></div>
   </div>
 </div>
@@ -111,6 +147,8 @@ html.locked,html.locked body{overflow:hidden}
 (function () {
   'use strict';
   var CSV_URL = 'https://docs.google.com/spreadsheets/d/1g6jG9dZTZFhDfw1doteI7hyj2sjFBLUf7do48qvXccE/export?format=csv';
+  /* Paste the Web app URL from Apps Script between the quotes (ends with /exec) */
+  var API_URL = 'https://script.google.com/macros/s/AKfycbz2rFu32SgZq2torvYkwClXent5uSwD3dCJO1qeUSyhsz4BfuTg4n7Uk2rgpfJCsAMR/exec';
   var CACHE = 'lidl_plu_cache', ABOUT_CACHE = 'lidl_about_cache';
   var CATS = ['all','amb','fru','veg','chi','fro','nof','bul'];
   var ALIAS = {ambient:'amb',fruit:'fru',cold:'chi',frozen:'fro','non-food':'nof',nonfood:'nof',bulk:'bul'};
@@ -135,6 +173,10 @@ html.locked,html.locked body{overflow:hidden}
     '- **FRO**: frozen',
     '- **NOF**: non-food',
     '- **BUL**: bulk',
+    '## Editing',
+    '- Tap **✎** and enter your 6-digit PIN.',
+    '- Tap **✎** on a card to change it, or **+** to add a product.',
+    '- Check the preview, then tap **Confirm**.',
     '## Updates and offline use',
     '- **✅ Up to date**: you see the latest list.',
     '- **⚠️ Offline, saved data**: you see the last list saved on your phone.',
@@ -144,6 +186,7 @@ html.locked,html.locked body{overflow:hidden}
   function $(id) { return document.getElementById(id); }
   var q = $('q'), list = $('list'), clearBtn = $('clear');
   var products = [], current = 'all', lastRaw = '', lastFetch = 0, loading = true;
+  var session = null, idle = null, version = 0;
 
   function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -183,7 +226,8 @@ html.locked,html.locked body{overflow:hidden}
       while (plu && plu.length < 3) plu = '0' + plu;
       var cat = col(1).toLowerCase();
       var p = { name: name || '—', cat: ALIAS[cat] || cat || 'all', code: code || '0', plu: plu,
-                size: col(6), brand: col(7), sub: sub };
+                size: col(6), brand: col(7), sub: sub,
+                title: col(4) || name, desc: col(4) ? col(5) : '', rawCode: code, id: col(8), hidden: !!col(9) };
       p.fName = fold(p.name);
       p.hay = fold([p.name, p.brand, p.size, p.code, p.plu].join(' '));
       out.push(p);
@@ -226,11 +270,14 @@ html.locked,html.locked body{overflow:hidden}
   }
 
   function card(p, words, i) {
-    return '<article class="card' + (i < 8 ? ' in" style="animation-delay:' + i * 30 + 'ms' : '') + '" data-cat="' + esc(p.cat) + '">' +
+    return '<article class="card' + (p.hidden ? ' hidden-item' : '') + (i < 8 ? ' in" style="animation-delay:' + i * 30 + 'ms' : '') + '" data-cat="' + esc(p.cat) + '">' +
+      (p.hidden ? '<div class="tag">HIDDEN</div>' : '') +
       '<div class="meta"><span>' + mark(p.brand, words) + '</span><span>' + mark(p.size, words) + '</span></div>' +
       '<div class="name">' + mark(p.name, words) + '</div><div class="nums">' +
       num(p.sub ? 'sub' : '', p.code, words) +
-      (p.plu ? num('plu', p.plu, words) : '') + '</div></article>';
+      (p.plu ? num('plu', p.plu, words) : '') + '</div>' +
+      (session && p.id ? '<button type="button" class="pencil" data-id="' + esc(p.id) + '" aria-label="Edit ' + esc(p.name) + '">✎</button>' : '') +
+      '</article>';
   }
 
   function render() {
@@ -240,7 +287,7 @@ html.locked,html.locked body{overflow:hidden}
     clearBtn.classList.toggle('show', q.value.length > 0);
 
     var found = products.filter(function (p) {
-      return words.every(function (w) { return p.hay.indexOf(w) > -1; });
+      return (session || !p.hidden) && words.every(function (w) { return p.hay.indexOf(w) > -1; });
     });
     found.forEach(function (p) {
       counts[p.cat] = (counts[p.cat] || 0) + 1;
@@ -267,7 +314,8 @@ html.locked,html.locked body{overflow:hidden}
     } else {
       list.innerHTML = '<div class="empty">No results.' +
         (found.length ? '<button type="button" class="big" data-act="all">Show all results (' + found.length + ')</button>' :
-         query ? '<button type="button" class="big" data-act="clear">Clear search</button>' : '') + '</div>';
+         query ? '<button type="button" class="big" data-act="clear">Clear search</button>' : '') +
+        (session && !found.length && query ? '<button type="button" class="big alt" data-act="add">Add this product</button>' : '') + '</div>';
     }
   }
 
@@ -285,6 +333,9 @@ html.locked,html.locked body{overflow:hidden}
   }
 
   function refresh() {
+    /* While editing, the data comes straight from the script */
+    if (session) return;
+    var startedAt = version;
     lastFetch = Date.now();
     loading = true;
     $('sync').textContent = 'Updating…';
@@ -293,6 +344,7 @@ html.locked,html.locked body{overflow:hidden}
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
       .then(function (text) {
         if (/^\s*</.test(text) || text.indexOf(',') < 0) throw new Error('not csv');
+        if (startedAt !== version) return;
         var next = parseCSV(text);
         if (!next.length) throw new Error('empty');
         loading = false;
@@ -301,6 +353,7 @@ html.locked,html.locked body{overflow:hidden}
         if (text !== lastRaw) { lastRaw = text; products = next; render(); }
       })
       .catch(function () {
+        if (startedAt !== version) return;
         loading = false;
         $('sync').textContent = products.length ? '⚠️ Offline, saved data' : '⚠️ Offline';
         if (!products.length) render();
@@ -332,11 +385,29 @@ html.locked,html.locked body{overflow:hidden}
     return html;
   }
 
-  var about = $('about'), doc = $('doc');
-  function showAbout() {
-    about.classList.add('open');
+  var about = $('about'), doc = $('doc'), panel = $('panel'), body = $('body');
+  var opener = null;
+  function openOverlay(el) {
+    if (el.classList.contains('open')) return;
+    opener = document.activeElement;
+    el.classList.add('open');
     document.documentElement.classList.add('locked');
     q.blur();
+    history.pushState({ overlay: true }, '');
+  }
+  function hideOverlays() {
+    var wasOpen = about.classList.contains('open') || panel.classList.contains('open');
+    about.classList.remove('open');
+    panel.classList.remove('open');
+    document.documentElement.classList.remove('locked');
+    if (wasOpen && opener && document.contains(opener)) opener.focus();
+  }
+  function closeOverlay() {
+    if (history.state && history.state.overlay) history.back(); else hideOverlays();
+  }
+
+  function showAbout() {
+    openOverlay(about);
     var cached = load(ABOUT_CACHE);
     doc.innerHTML = markdown(cached || FALLBACK_ABOUT);
     doc.scrollTop = 0;
@@ -351,15 +422,214 @@ html.locked,html.locked body{overflow:hidden}
       .catch(function () {
         if (!cached) doc.innerHTML = markdown(FALLBACK_ABOUT) + '<p><a href="about.md" target="_blank" rel="noopener">Open about.md</a></p>';
       });
-    history.pushState({ about: true }, '');
   }
-  function hideAbout() {
-    about.classList.remove('open');
-    document.documentElement.classList.remove('locked');
-    $('help').focus();
+
+  /* ---------- Editing ---------- */
+
+  function toast(text) {
+    var t = $('toast');
+    t.textContent = text;
+    t.classList.add('show');
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(function () { t.classList.remove('show'); }, 2200);
   }
-  function closeAbout() {
-    if (history.state && history.state.about) history.back(); else hideAbout();
+
+  function api(payload) {
+    /* A plain string body avoids a CORS preflight, which Apps Script cannot answer */
+    return fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+  }
+
+  function applyData(csv) {
+    version++;
+    loading = false;
+    lastRaw = csv;
+    products = parseCSV(csv);
+    save(CACHE, csv);
+    $('sync').textContent = session ? '✎ ' + session.name : '✅ Up to date';
+    render();
+  }
+
+  function setSession(next) {
+    session = next;
+    clearTimeout(idle);
+    document.body.classList.toggle('editing', !!session);
+    $('edit').classList.toggle('on', !!session);
+    $('edit').setAttribute('aria-pressed', !!session);
+    if (session) touchSession();
+  }
+  function touchSession() {
+    clearTimeout(idle);
+    idle = setTimeout(function () {
+      if (!panel.classList.contains('open')) endEditing('Editing closed after 15 minutes');
+    }, 15 * 60 * 1000);
+  }
+  function endEditing(message) {
+    setSession(null);
+    $('sync').textContent = '✅ Up to date';
+    render();
+    toast(message);
+  }
+
+  function showPanel(title, html) {
+    $('title').textContent = title;
+    body.innerHTML = html;
+    body.scrollTop = 0;
+    openOverlay(panel);
+  }
+
+  function setMessage(text) {
+    var m = body.querySelector('.msg');
+    m.textContent = text;
+    if (text) m.scrollIntoView({ block: 'nearest' });
+  }
+
+  function askPin(then) {
+    showPanel('Editing', '<form id="pinForm"><label class="field">Your 6-digit PIN' +
+      '<input type="password" id="pin" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off"></label>' +
+      '<div class="msg" role="alert"></div><button type="submit" class="big">Unlock</button></form>');
+    $('pin').focus();
+    $('pinForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var pin = $('pin').value, btn = e.target.querySelector('.big');
+      if (!/^\d{6}$/.test(pin)) return setMessage('Enter 6 digits.');
+      btn.disabled = true;
+      btn.textContent = 'Checking…';
+      setMessage('');
+      api({ action: 'login', pin: pin }).then(function (res) {
+        if (res.error) throw res;
+        if (!document.contains(btn) || !panel.classList.contains('open')) return;
+        setSession({ token: res.token, name: res.name });
+        applyData(res.csv);
+        if (then) then(); else { closeOverlay(); toast('Editing on'); }
+      }).catch(function (err) {
+        btn.disabled = false;
+        btn.textContent = 'Unlock';
+        setMessage(err.error || 'Could not connect. Check your internet.');
+      });
+    });
+  }
+
+  function newId() {
+    return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+  }
+
+  function draftFrom(p) {
+    return { isNew: false, id: p.id, hidden: p.hidden, name: p.title, description: p.desc, category: p.cat.toUpperCase(),
+             code: p.rawCode, plu: p.plu, size: p.size, brand: p.brand, substituted: p.sub };
+  }
+  function emptyDraft(text) {
+    var digits = /^\d+$/.test(text);
+    return { isNew: true, id: newId(), name: digits ? '' : text, description: '',
+             category: current === 'all' ? '' : current.toUpperCase(),
+             code: digits ? text : '', plu: '', size: '', brand: '', substituted: false };
+  }
+
+  function field(key, label, value, numeric, max) {
+    return '<label class="field">' + label + '<input type="text" name="' + key + '" value="' + esc(value) + '" maxlength="' + max + '"' +
+      (numeric ? ' inputmode="numeric"' : '') + ' autocomplete="off"></label>';
+  }
+
+  function showForm(d) {
+    touchSession();
+    showPanel(d.isNew ? 'Add product' : 'Edit product',
+      '<form id="productForm" novalidate>' +
+      field('name', 'Name', d.name, false, 80) +
+      field('description', 'Description (optional)', d.description, false, 80) +
+      '<div class="field">Category</div><div class="picker">' + CATS.slice(1).map(function (c) {
+        var on = d.category === c.toUpperCase();
+        return '<button type="button" data-cat="' + c + '" aria-pressed="' + on + '"' + (on ? ' class="active"' : '') + '>' + c.toUpperCase() + '</button>';
+      }).join('') + '</div>' +
+      field('brand', 'Brand', d.brand, false, 80) +
+      field('size', 'Size (weight, pieces, length)', d.size, false, 80) +
+      field('code', 'Code (EAN / IAN)', d.code, true, 14) +
+      field('plu', 'PLU (optional)', d.plu, true, 5) +
+      '<label class="check"><input type="checkbox" name="substituted"' + (d.substituted ? ' checked' : '') + '>Substituted (red code)</label>' +
+      '<div class="msg" role="alert"></div><button type="submit" class="big">Preview</button>' +
+      (d.isNew ? '' : '<button type="button" class="big alt" id="hide">' + (d.hidden ? 'Show this product again' : 'Hide this product') + '</button>') +
+      '</form>');
+
+    var form = $('productForm');
+    function read() {
+      ['name', 'description', 'brand', 'size', 'code', 'plu'].forEach(function (k) {
+        d[k] = form.querySelector('[name=' + k + ']').value.trim();
+      });
+      d.substituted = form.querySelector('[name=substituted]').checked;
+    }
+    form.querySelector('.picker').addEventListener('click', function (e) {
+      var btn = e.target.closest('button');
+      if (!btn) return;
+      d.category = btn.getAttribute('data-cat').toUpperCase();
+      Array.prototype.forEach.call(btn.parentNode.children, function (b) {
+        b.classList.toggle('active', b === btn);
+        b.setAttribute('aria-pressed', b === btn);
+      });
+    });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      read();
+      var problem = !d.name ? 'Name is required.' :
+        !d.category ? 'Choose a category.' :
+        !/^\d*$/.test(d.code) ? 'Code must be numbers only.' :
+        !/^\d*$/.test(d.plu) ? 'PLU must be numbers only.' :
+        !d.code && !d.plu ? 'Enter a code or a PLU.' : '';
+      if (problem) return setMessage(problem);
+      showPreview(d);
+    });
+    if (!d.isNew) $('hide').addEventListener('click', function () {
+      if (!d.hidden && !window.confirm('Hide "' + d.name + '" from the list?')) return;
+      send({ action: 'hide', id: d.id, hidden: !d.hidden }, this, d.hidden ? 'Product is visible' : 'Product hidden',
+           function () { showForm(d); });
+    });
+  }
+
+  function showPreview(d) {
+    var strip = function (v) { return v.replace(/^0+/, ''); };
+    var same = products.filter(function (p) {
+      return p.id !== d.id && ((d.code && p.rawCode === d.code) || (d.plu && strip(p.plu) === strip(d.plu)));
+    })[0];
+    var plu = d.plu;
+    while (plu && plu.length < 3) plu = '0' + plu;
+    var full = (d.name + ' ' + d.description).trim();
+    var html = '<article class="card" data-cat="' + d.category.toLowerCase() + '">' +
+      '<div class="meta"><span>' + esc(d.brand) + '</span><span>' + esc(d.size) + '</span></div>' +
+      '<div class="name">' + esc(full) + '</div><div class="nums">' +
+      num(d.substituted ? 'sub' : '', d.code || '0', []) + (plu && !/^0+$/.test(plu) ? num('plu', plu, []) : '') + '</div></article>';
+    if (same) html += '<p class="msg">⚠️ The same code or PLU is already used by: ' + esc(same.name) + (same.hidden ? ' (hidden)' : '') + '</p>';
+    showPanel('Check before saving', html + '<div class="msg" role="alert"></div>' +
+      '<button type="button" class="big" id="confirm">' + (same ? 'Save anyway' : 'Confirm') + '</button>' +
+      '<button type="button" class="big alt" id="back">Back</button>');
+    var alerts = body.querySelectorAll('[role=alert]');
+    $('back').addEventListener('click', function () { showForm(d); });
+    $('confirm').addEventListener('click', function () {
+      send({ action: 'save', isNew: d.isNew, product: d }, this, 'Saved', function () { showPreview(d); }, alerts[0]);
+    });
+  }
+
+  function send(payload, btn, done, resume, box) {
+    var label = btn.textContent;
+    var message = box || body.querySelector('.msg');
+    payload.token = session ? session.token : '';
+    btn.disabled = true;
+    btn.textContent = 'Saving…';
+    message.textContent = '';
+    api(payload).then(function (res) {
+      if (res.expired) {
+        setSession(null);
+        render();
+        if (document.contains(btn)) askPin(resume);
+        return;
+      }
+      if (res.error) throw res;
+      touchSession();
+      applyData(res.csv);
+      if (document.contains(btn)) closeOverlay();
+      toast('✅ ' + done);
+    }).catch(function (err) {
+      btn.disabled = false;
+      btn.textContent = label;
+      message.textContent = err.error || 'Not saved. Check your internet and try again.';
+    });
   }
 
   $('cats').innerHTML = CATS.map(function (c) {
@@ -372,9 +642,17 @@ html.locked,html.locked body{overflow:hidden}
     if (btn) setCategory(btn.getAttribute('data-cat'));
   });
   list.addEventListener('click', function (e) {
+    var pencil = e.target.closest('.pencil');
+    if (pencil) {
+      var id = pencil.getAttribute('data-id');
+      var p = products.filter(function (x) { return x.id === id; })[0];
+      if (p) showForm(draftFrom(p));
+      return;
+    }
     var btn = e.target.closest('[data-act]');
     if (!btn) return;
     var act = btn.getAttribute('data-act');
+    if (act === 'add') showForm(emptyDraft(q.value.trim()));
     if (act === 'all') setCategory('all');
     if (act === 'clear') { q.value = ''; render(); q.focus(); }
     if (act === 'retry') refresh();
@@ -388,12 +666,19 @@ html.locked,html.locked body{overflow:hidden}
   clearBtn.addEventListener('click', function () { q.value = ''; toTop(); render(); q.focus(); });
   list.addEventListener('touchmove', function () { if (document.activeElement === q) q.blur(); }, { passive: true });
   $('help').addEventListener('click', showAbout);
-  $('close').addEventListener('click', closeAbout);
-  about.addEventListener('click', function (e) { if (e.target === about) closeAbout(); });
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && about.classList.contains('open')) closeAbout();
+  $('close').addEventListener('click', closeOverlay);
+  $('cancel').addEventListener('click', closeOverlay);
+  about.addEventListener('click', function (e) { if (e.target === about) closeOverlay(); });
+  $('add').addEventListener('click', function () { showForm(emptyDraft('')); });
+  $('edit').addEventListener('click', function () {
+    if (session) return endEditing('Editing off');
+    if (!API_URL) return toast('Editing is not set up yet');
+    askPin();
   });
-window.addEventListener('popstate', hideAbout);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && document.documentElement.classList.contains('locked')) closeOverlay();
+  });
+  window.addEventListener('popstate', hideOverlays);
   window.addEventListener('online', refresh);
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden && Date.now() - lastFetch > 5 * 60 * 1000) refresh();
