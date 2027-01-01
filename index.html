@@ -717,8 +717,8 @@ html.locked,html.locked body{overflow:hidden}
     offerInstall();
   });
   window.addEventListener('appinstalled', hideInstall);
-  /* iPhone has no install prompt, so show the steps instead */
-  if (ios) offerInstall();
+  /* Not every browser offers a prompt, so always show the button; without one it explains the steps */
+  offerInstall();
 
   $('installNo').addEventListener('click', function () { save('bracode_no_install', '1'); hideInstall(); });
   $('installGo').addEventListener('click', function () {
@@ -728,10 +728,13 @@ html.locked,html.locked body{overflow:hidden}
       hideInstall();
       return;
     }
-    showPanel('Add to home screen', '<ol class="steps">' +
+    showPanel('Add to home screen', '<ol class="steps">' + (ios ?
       '<li>Tap the <strong>Share</strong> button (a square with an arrow). It may be inside the <strong>•••</strong> menu.</li>' +
       '<li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>' +
-      '<li>Tap <strong>Add</strong>.</li></ol>');
+      '<li>Tap <strong>Add</strong>.</li>' :
+      '<li>Open the browser menu (<strong>⋮</strong> or <strong>☰</strong>).</li>' +
+      '<li>Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>' +
+      '<li>Confirm with <strong>Install</strong> or <strong>Add</strong>.</li>') + '</ol>');
   });
 
   /* An installed app can stay open for days: reload it when a new version is online */
