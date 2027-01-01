@@ -6,6 +6,12 @@
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#f5efe6">
 <title>BraCode</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BraCode">
 <style>
 :root{--ink:#1f2937;--muted:#64748b;--bg:#f4f5f7;--accent:#2b6cb0;--yellow:#f6e58d;--red:#c53030;
   --all:#fcfcfd;--amb:#f3dfb0;--fru:#f2c6a0;--veg:#cfe3b8;--chi:#bce0e3;--fro:#e2e6ec;--nof:#dcd0eb;--bul:#ebb6b6}
@@ -97,6 +103,15 @@ mark{background:var(--yellow);color:var(--ink);border-radius:3px;padding:0 1px}
 #toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));z-index:30;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 20px;border-radius:22px;font-weight:700;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .25s}
 #toast.show{opacity:1}
 html.locked,html.locked body{overflow:hidden}
+#install{display:none;align-items:center;background:#fff;border-radius:18px;padding:8px 8px 8px 14px;margin-bottom:10px;box-shadow:0 2px 8px rgba(31,41,55,.09)}
+#install.show{display:flex;animation:rise .28s ease-out}
+#install img{width:36px;height:36px;border-radius:9px;margin-right:10px}
+#install span{flex:1;font-size:15px;font-weight:700;line-height:1.25}
+#install button{flex:none;border:0;border-radius:18px;height:40px;font-weight:700}
+#installGo{background:var(--accent);color:#fff;padding:0 16px}
+#installNo{width:40px;background:none;color:var(--muted);font-size:24px;margin-left:2px}
+.steps{padding-left:24px;margin-top:14px;font-size:19px;line-height:1.5}
+.steps li{margin:10px 0}
 
 @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes pop{from{transform:scale(.4)}to{transform:scale(1)}}
@@ -123,6 +138,7 @@ html.locked,html.locked body{overflow:hidden}
 </header>
 
 <main class="wrap">
+  <div id="install"><img src="icon-192.png" alt=""><span>Add BraCode to your home screen</span><button type="button" id="installGo">Install</button><button type="button" id="installNo" aria-label="Not now">×</button></div>
   <div id="list"></div>
 </main>
 
@@ -683,6 +699,61 @@ html.locked,html.locked body{overflow:hidden}
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden && Date.now() - lastFetch > 5 * 60 * 1000) refresh();
   });
+
+  /* ---------- Installable app ---------- */
+
+  var installPrompt = null;
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  function offerInstall() {
+    if (!standalone && !load('bracode_no_install')) $('install').classList.add('show');
+  }
+  function hideInstall() { $('install').classList.remove('show'); }
+
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    installPrompt = e;
+    offerInstall();
+  });
+  window.addEventListener('appinstalled', hideInstall);
+  /* iPhone has no install prompt, so show the steps instead */
+  if (ios) offerInstall();
+
+  $('installNo').addEventListener('click', function () { save('bracode_no_install', '1'); hideInstall(); });
+  $('installGo').addEventListener('click', function () {
+    if (installPrompt) {
+      installPrompt.prompt();
+      installPrompt = null;
+      hideInstall();
+      return;
+    }
+    showPanel('Add to home screen', '<ol class="steps">' +
+      '<li>Tap the <strong>Share</strong> button (a square with an arrow). It may be inside the <strong>•••</strong> menu.</li>' +
+      '<li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>' +
+      '<li>Tap <strong>Add</strong>.</li></ol>');
+  });
+
+  /* An installed app can stay open for days: reload it when a new version is online */
+  var pageNow = null;
+  function fetchPage() {
+    return fetch(location.pathname, { cache: 'no-cache' }).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      return r.text();
+    });
+  }
+  fetchPage().then(function (t) { pageNow = t; }).catch(function () {});
+  function checkForNewVersion() {
+    fetchPage().then(function (t) {
+      var busy = session || q.value || document.documentElement.classList.contains('locked');
+      if (pageNow && t !== pageNow && !busy) location.reload();
+    }).catch(function () {});
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) checkForNewVersion();
+  });
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
 
   var cached = load(CACHE);
   if (cached) { lastRaw = cached; products = parseCSV(cached); }

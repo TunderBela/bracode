@@ -2,6 +2,13 @@
 
 A quick product search: type a name, brand or number to see the product code.
 
+## Install on your phone
+
+- **Android:** tap **Install** at the top of the list. You can also use the browser menu, then **Install app** or **Add to Home screen**.
+- **iPhone:** tap the **Share** button, then **Add to Home Screen**, then **Add**.
+
+The app updates itself. You never need to install it again.
+
 ## Searching
 
 1. Tap the **Search** box.
@@ -58,7 +65,7 @@ The data comes from a Google Sheet. The page updates when you open it, when your
 - **✅ Up to date**: you see the latest list.
 - **⚠️ Offline, saved data**: you see the last list saved on your phone.
 
-If the page is already open, search works without internet. Reopening it without internet may not work.
+After you have opened it once with internet, BraCode also opens and searches without internet.
 
 ## For sheet editors
 
@@ -81,5 +88,6 @@ A `*` after the code or PLU makes the code red. Only the sheet owner should dele
 
 - `index.html`: the page
 - `about.md`: this help text
+- `manifest.webmanifest`, `sw.js`, icons: make it installable
 
-Keep both files **in the same folder**.
+Keep all files **in the same folder**.

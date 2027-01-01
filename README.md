@@ -10,12 +10,18 @@ A fast, phone-friendly product code search for colleagues, with optional in-app 
 - Words in any order, accents and capital letters ignored, matches highlighted
 - Category filters with a live result count on each button
 - "Show all results" when the chosen category has no match
-- Works with saved data when the connection drops
+- Installable on Android and iPhone, updates itself
+- Opens and searches offline after the first visit
 - PIN-protected adding, editing and hiding of products
 - Private change log of who changed what
 - Built-in help window (`about.md`)
 
 ## Using the app
+
+### Install
+
+- **Android:** tap **Install** in the app, or use the browser menu.
+- **iPhone:** **Share → Add to Home Screen → Add**.
 
 ### Search
 
@@ -49,6 +55,9 @@ Phone ── PIN + changes ──> Apps Script ──> Google Sheet
 |---|---|
 | `index.html` | The app |
 | `about.md` | Text of the in-app help |
+| `manifest.webmanifest` | App name, colours and icons |
+| `sw.js` | Offline copy and updates |
+| `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` | App icons |
 | `Code.gs` | Editing backend. A copy for reference; it runs in Google Apps Script |
 | `README.md` | This document |
 
@@ -79,7 +88,7 @@ A `*` after the code or PLU marks it as substituted. Share the sheet as **Anyone
 4. In the editor, run `setup` once and allow access. It adds columns I and J and creates the change log.
 5. **Deploy → New deployment → Web app**. Execute as: **Me**. Who has access: **Anyone**.
 6. In `index.html`, set `CSV_URL` to your sheet's CSV export address and `API_URL` to the web app address ending in `/exec`.
-7. Publish `index.html` and `about.md` in the same folder (for example with GitHub Pages).
+7. Publish all files except `Code.gs` and `README.md` in the same folder over HTTPS (for example with GitHub Pages).
 
 ## Maintenance
 
@@ -92,6 +101,8 @@ A `*` after the code or PLU marks it as substituted. Share the sheet as **Anyone
 **Review changes:** open **Product Finder - change log** in the owner's Google Drive.
 
 **Delete a product permanently:** only in the sheet itself.
+
+**Publish an update:** upload the changed file to GitHub. Installed apps pick it up the next time they are opened with internet.
 
 ## Troubleshooting
 
